@@ -2,7 +2,9 @@ package completion
 
 import (
 	"log/slog"
+	"os"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -10,6 +12,8 @@ import (
 	"github.com/vshn/kharon/v2/internal/pkg/cache"
 	"github.com/vshn/kharon/v2/internal/pkg/lieutenant"
 )
+
+const EnvKharonClusterIDCompletionDisablePrefixMatch = "KHARON_CLUSTER_ID_COMPLETION_DISABLE_PREFIX_MATCH"
 
 // ClusterID returns a cobra.CompletionFunc that provides cluster IDs from the inventory file as suggestions.
 // The suggestions are filtered by the provided filter function and the current input prefix.
@@ -25,6 +29,7 @@ func ClusterID(clustersInventoryFile string, stopAfterFirst bool, filter func(li
 			return nil, cobra.ShellCompDirectiveNoFileComp | cobra.ShellCompDirectiveError
 		}
 
+		prefixMatchDisabled := prefixMatchDisabled()
 		suggestions := make([]string, 0, len(clusters))
 		for _, cluster := range clusters {
 			if cluster.ID == "" {
@@ -33,7 +38,7 @@ func ClusterID(clustersInventoryFile string, stopAfterFirst bool, filter func(li
 			if filter != nil && !filter(cluster) {
 				continue
 			}
-			if cur == "" || strings.HasPrefix(cluster.ID, cur) {
+			if cur == "" || prefixMatchDisabled || strings.HasPrefix(cluster.ID, cur) {
 				suggestions = append(suggestions, cluster.ID)
 			}
 		}
@@ -41,4 +46,12 @@ func ClusterID(clustersInventoryFile string, stopAfterFirst bool, filter func(li
 
 		return suggestions, cobra.ShellCompDirectiveNoFileComp
 	}
+}
+
+func prefixMatchDisabled() bool {
+	if env := os.Getenv(EnvKharonClusterIDCompletionDisablePrefixMatch); env != "" {
+		val, _ := strconv.ParseBool(env)
+		return val
+	}
+	return false
 }
