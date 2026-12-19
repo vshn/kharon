@@ -5,18 +5,12 @@
     ":gitSignOff",
     "helpers:pinGitHubActionDigests"
   ],
-  "labels": [
-    "dependency"
-  ],
-  "postUpdateOptions": [
-    "gomodTidy"
-  ],
+  "labels": ["dependency"],
+  "postUpdateOptions": ["gomodTidy"],
   "packageRules": [
     {
       "schedule": ["* * 13 * *"],
-      "matchPackageNames": [
-        "/github.com/openshift/library-go/"
-      ]
+      "matchPackageNames": ["/github.com/openshift/library-go/"]
     },
     {
       "matchManagers": ["github-actions"],
@@ -27,6 +21,11 @@
       "matchDepNames": ["go"],
       "matchDepTypes": ["golang"],
       "rangeStrategy": "bump"
+    },
+    {
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["require", "indirect"],
+      "enabled": false
     }
   ]
 }
