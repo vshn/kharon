@@ -2,3 +2,11 @@
 
 A collection of optional shell snippets and workflows that make working with Kharon more convenient.
 
+## Fuzzy Matching Cluster IDs
+
+Kharon provides shell completion for cluster IDs.
+By default, it matches the prefix of the current input, this is the most compatible with standard shell completions.
+
+If you want to use your shell's fuzzy matching capabilities, you can disable prefix matching by setting the environment variable `KHARON_CLUSTER_ID_COMPLETION_DISABLE_PREFIX_MATCH=1`.
+
+Due to CLI library limitations, this only affects cluster ID completion and does not change the behavior of other shell completions, such as subcommands or flags.
