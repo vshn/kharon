@@ -55,6 +55,26 @@ func Test_ClusterID(t *testing.T) {
 		assert.Equal(t, cobra.ShellCompDirectiveNoFileComp, directive)
 	})
 
+	t.Run("Returns all suggestions when prefix match is disabled", func(t *testing.T) {
+		inventoryFile := filepath.Join(t.TempDir(), "inventory.json")
+		require.NoError(t, cache.WriteInventoryFile(inventoryFile, []lieutenant.Cluster{
+			{ID: "c-gamma"},
+			{ID: ""},
+			{ID: "c-alpha"},
+			{ID: "x-outside-prefix"},
+			{ID: "c-beta"},
+		}))
+
+		subject := completion.ClusterID(inventoryFile, false, func(cluster lieutenant.Cluster) bool {
+			return cluster.ID != "c-beta"
+		})
+
+		t.Setenv(completion.EnvKharonClusterIDCompletionDisablePrefixMatch, "1")
+		suggestions, directive := subject(nil, nil, "c-")
+		assert.Equal(t, []string{"c-alpha", "c-gamma", "x-outside-prefix"}, suggestions)
+		assert.Equal(t, cobra.ShellCompDirectiveNoFileComp, directive)
+	})
+
 	t.Run("Returns error directive when inventory file cannot be read", func(t *testing.T) {
 		subject := completion.ClusterID(filepath.Join(t.TempDir(), "missing.json"), false, nil)
 
